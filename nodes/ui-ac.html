@@ -1,0 +1,166 @@
+<script type="text/javascript">
+  RED.nodes.registerType('ui-gyb-ac', {
+    category: 'dashboard 2',
+    color: 'rgba(45, 212, 191, 0.85)',
+    defaults: {
+      name: { value: '' },
+      group: { type: 'ui-group', required: true },
+      order: { value: 0 },
+      width: { value: 3 },
+      height: { value: 0 }, // auto — grow to fit the content, never overflow the card
+      passthru: { value: false },
+      language: { value: 'en' },
+      variant: { value: 'remote' },
+      haptics: { value: true },
+      // Which AC family the UI is tuned for. The schema is open, so any device can drive the
+      // widget; the profile only supplies fallback labels/capabilities when the incoming state
+      // carries no `caps`. Currently only Daikin (stock BRP + Faikin/Faikout) is implemented.
+      deviceProfile: { value: 'daikin' },
+      // Fallbacks, used only when the incoming state carries no `caps` object
+      // (i.e. when the widget is driven by something that doesn't send capabilities).
+      fanSteps: { value: 5, validate: RED.validators.number() },
+      fanQuiet: { value: true },
+      swingModes: { value: 'both' },
+      showSpecialModes: { value: true },
+      showDemand: { value: true },
+      tempMin: { value: 16, validate: RED.validators.number() },
+      tempMax: { value: 32, validate: RED.validators.number() },
+      tempStep: { value: 0.5, validate: RED.validators.number() },
+      debounceMs: { value: 500, validate: RED.validators.number() }
+    },
+    inputs: 1,
+    outputs: 1,
+    icon: 'font-awesome/fa-snowflake-o',
+    paletteLabel: 'AC control',
+    label: function () { return this.name || 'AC control' },
+    oneditprepare: function () {
+      if ($.fn.elementSizer) {
+        $('#node-input-size').elementSizer({
+          width: '#node-input-width',
+          height: '#node-input-height',
+          group: '#node-input-group'
+        })
+      }
+    }
+  })
+</script>
+
+<script type="text/html" data-template-name="ui-gyb-ac">
+  <div class="form-row">
+    <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+    <input type="text" id="node-input-name" placeholder="Name">
+  </div>
+  <div class="form-row">
+    <label for="node-input-group"><i class="fa fa-object-group"></i> Group</label>
+    <input type="text" id="node-input-group">
+  </div>
+  <div class="form-row">
+    <label><i class="fa fa-object-group"></i> Size</label>
+    <button type="button" class="editor-button" id="node-input-size"></button>
+    <input type="hidden" id="node-input-width">
+    <input type="hidden" id="node-input-height">
+  </div>
+  <hr>
+  <div class="form-row">
+    <label for="node-input-language"><i class="fa fa-language"></i> UI language</label>
+    <select id="node-input-language">
+      <option value="en">English</option>
+      <option value="hu">Magyar</option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label for="node-input-variant"><i class="fa fa-th-large"></i> Layout</label>
+    <select id="node-input-variant">
+      <option value="remote">Remote (button panel)</option>
+      <option value="dial">Dial (thermostat)</option>
+      <option value="compact">Compact (one line, expands)</option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label for="node-input-deviceProfile"><i class="fa fa-microchip"></i> Device profile</label>
+    <select id="node-input-deviceProfile">
+      <option value="daikin">Daikin (stock BRP + Faikin/Faikout)</option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label><i class="fa fa-thermometer-half"></i> Setpoint</label>
+    <span style="display:inline-flex;gap:6px;align-items:center">
+      min <input type="number" id="node-input-tempMin" step="0.5" style="width:70px">
+      max <input type="number" id="node-input-tempMax" step="0.5" style="width:70px">
+      step <input type="number" id="node-input-tempStep" step="0.5" style="width:70px">
+    </span>
+  </div>
+  <div class="form-row">
+    <label for="node-input-debounceMs"><i class="fa fa-clock-o"></i> Debounce (ms)</label>
+    <input type="number" id="node-input-debounceMs" min="0" step="50" style="width:100px">
+  </div>
+  <div class="form-row">
+    <label for="node-input-haptics" style="width:auto">
+      <input type="checkbox" id="node-input-haptics" style="width:auto;vertical-align:middle">
+      Haptic feedback (vibrate on mobile when a slider steps)
+    </label>
+  </div>
+
+  <hr>
+  <div class="form-tips" style="margin-bottom:10px">
+    The settings below are <b>fallbacks</b>. When the widget is fed by a <b>daikin ac</b> core node,
+    the unit's real capabilities arrive with the state and override them automatically.
+  </div>
+  <div class="form-row">
+    <label for="node-input-fanSteps"><i class="fa fa-sliders"></i> Fan steps</label>
+    <input type="number" id="node-input-fanSteps" min="1" max="5" style="width:70px">
+    <label for="node-input-fanQuiet" style="width:auto;margin-left:12px">
+      <input type="checkbox" id="node-input-fanQuiet" style="width:auto;vertical-align:middle"> Quiet step
+    </label>
+  </div>
+  <div class="form-row">
+    <label for="node-input-swingModes"><i class="fa fa-arrows"></i> Swing</label>
+    <select id="node-input-swingModes">
+      <option value="both">Vertical + horizontal</option>
+      <option value="vertical">Vertical only</option>
+      <option value="horizontal">Horizontal only</option>
+      <option value="none">No swing</option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label for="node-input-showSpecialModes" style="width:auto">
+      <input type="checkbox" id="node-input-showSpecialModes" style="width:auto;vertical-align:middle">
+      Show extra modes (eco / turbo / streamer / LED&hellip;)
+    </label>
+  </div>
+  <div class="form-row">
+    <label for="node-input-showDemand" style="width:auto">
+      <input type="checkbox" id="node-input-showDemand" style="width:auto;vertical-align:middle">
+      Show power limit (demand)
+    </label>
+  </div>
+</script>
+
+<script type="text/html" data-help-name="ui-gyb-ac">
+  <p>Dashboard control panel for one air conditioner. It is a <b>thin</b> widget: it renders the
+  canonical state it receives and emits the canonical change the user made. It does not talk to any
+  device itself, so it can be driven by the <b>daikin ac</b> core node &mdash; or by anything else
+  that speaks the same schema.</p>
+
+  <h3>Input</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">object</span></dt>
+    <dd>Canonical state, full or partial. It is merged into the widget's state, so a single key is
+      enough to refresh one control. A <code>caps</code> object (sent by the core node) configures
+      the widget to the unit's real capabilities: fan steps, swing axes and which extra modes exist.</dd>
+  </dl>
+
+  <h3>Output</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">object</span></dt>
+    <dd>Only what the user changed, e.g. <code>{ "setpoint": 22.5 }</code> or
+      <code>{ "power": true }</code>. Wire it back to the <b>daikin ac</b> core node's input.
+      Incoming state is never echoed to the output.</dd>
+  </dl>
+
+  <h3>Appearance</h3>
+  <p><b>UI language</b> sets the language of the widget itself (English or Hungarian) &mdash; this
+  editor is always English.</p>
+  <p>The widget follows the dashboard's light/dark theme automatically and uses its own palette, which
+  you can override with the <code>--daikin-*</code> CSS variables.</p>
+</script>

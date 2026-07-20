@@ -1,0 +1,186 @@
+[
+    {
+        "id": "acctrl_example_tab",
+        "type": "tab",
+        "label": "AC control example",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "acx_base",
+        "type": "ui-base",
+        "name": "Dashboard",
+        "path": "/dashboard",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default"
+    },
+    {
+        "id": "acx_theme",
+        "type": "ui-theme",
+        "name": "Default",
+        "colors": {
+            "surface": "#ffffff",
+            "primary": "#0094CE",
+            "bgPage": "#eeeeee",
+            "groupBg": "#ffffff",
+            "groupOutline": "#cccccc",
+            "text": "#1e1e1e"
+        },
+        "sizes": {
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "acx_page",
+        "type": "ui-page",
+        "name": "Climate",
+        "ui": "acx_base",
+        "path": "/climate",
+        "icon": "air-conditioner",
+        "layout": "grid",
+        "theme": "acx_theme",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "order": 1,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "acx_group",
+        "type": "ui-group",
+        "name": "Living room",
+        "page": "acx_page",
+        "width": 3,
+        "height": 1,
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "acx_cmt",
+        "type": "comment",
+        "z": "acctrl_example_tab",
+        "x": 190,
+        "y": 40,
+        "name": "Drive the widget with a plain msg.payload",
+        "info": "The **AC control** widget renders whatever canonical state you send it — no device package required.\n\nClick an inject to push a state. Everything you can click in the widget is emitted back on its output as a canonical delta, e.g. `{ \"setpoint\": 22.5 }`.\n\nWire the output to your own logic, or to the **daikin ac** node from `@gybalazs/node-red-contrib-daikin-faikout` to talk to a real unit.",
+        "wires": []
+    },
+    {
+        "id": "acx_on",
+        "type": "inject",
+        "z": "acctrl_example_tab",
+        "name": "Cooling 22°C, room 25°",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "once": true,
+        "onceDelay": 0.5,
+        "payload": "{\"name\":\"Living room\",\"backend\":\"faikout\",\"online\":true,\"power\":true,\"mode\":\"cool\",\"setpoint\":22,\"fan\":\"auto\",\"roomTemp\":25,\"outdoorTemp\":30}",
+        "payloadType": "json",
+        "x": 230,
+        "y": 120,
+        "wires": [
+            [
+                "acx_widget"
+            ]
+        ]
+    },
+    {
+        "id": "acx_off",
+        "type": "inject",
+        "z": "acctrl_example_tab",
+        "name": "Turn off",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "once": false,
+        "payload": "{\"power\":false}",
+        "payloadType": "json",
+        "x": 190,
+        "y": 180,
+        "wires": [
+            [
+                "acx_widget"
+            ]
+        ]
+    },
+    {
+        "id": "acx_widget",
+        "type": "ui-gyb-ac",
+        "z": "acctrl_example_tab",
+        "group": "acx_group",
+        "name": "Living room",
+        "order": 1,
+        "width": 3,
+        "height": 0,
+        "passthru": false,
+        "language": "en",
+        "variant": "remote",
+        "haptics": true,
+        "deviceProfile": "daikin",
+        "fanSteps": 5,
+        "fanQuiet": true,
+        "swingModes": "both",
+        "showSpecialModes": true,
+        "showDemand": true,
+        "tempMin": 16,
+        "tempMax": 32,
+        "tempStep": 0.5,
+        "debounceMs": 500,
+        "x": 470,
+        "y": 140,
+        "wires": [
+            [
+                "acx_out"
+            ]
+        ]
+    },
+    {
+        "id": "acx_out",
+        "type": "debug",
+        "z": "acctrl_example_tab",
+        "name": "user change →",
+        "active": true,
+        "tosidebar": true,
+        "complete": "payload",
+        "x": 680,
+        "y": 140,
+        "wires": []
+    }
+]

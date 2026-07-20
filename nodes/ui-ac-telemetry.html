@@ -1,0 +1,120 @@
+<script type="text/javascript">
+  RED.nodes.registerType('ui-gyb-ac-telemetry', {
+    category: 'dashboard 2',
+    color: 'rgba(45, 212, 191, 0.85)',
+    defaults: {
+      name: { value: '' },
+      group: { type: 'ui-group', required: true },
+      order: { value: 0 },
+      width: { value: 3 },
+      height: { value: 0 }, // auto — grow to fit the tiles
+      language: { value: 'en' },
+      title: { value: '' },
+      metrics: { value: null }
+    },
+    inputs: 1,
+    outputs: 0,
+    icon: 'font-awesome/fa-tachometer',
+    paletteLabel: 'daikin telemetry',
+    label: function () { return this.name || 'daikin telemetry' },
+    oneditprepare: function () {
+      if ($.fn.elementSizer) {
+        $('#node-input-size').elementSizer({
+          width: '#node-input-width',
+          height: '#node-input-height',
+          group: '#node-input-group'
+        })
+      }
+
+      const selected = Array.isArray(this.metrics) ? this.metrics : null
+      const $list = $('#dk-tile-list')
+
+      $.getJSON('gyb-ac/telemetry-metrics', (metrics) => {
+        const row = (m) => {
+          // default: live values shown, cumulative counters hidden
+          const checked = selected ? selected.includes(m.key) : !m.cumulative
+          return $('<label>')
+            .css({ display: 'block', width: 'auto', marginBottom: '3px', fontWeight: 'normal' })
+            .append($('<input type="checkbox">')
+              .attr('data-key', m.key)
+              .prop('checked', checked)
+              .css({ width: 'auto', marginRight: '6px', verticalAlign: 'middle' }))
+            .append(document.createTextNode(`${m.label} (${m.unit})`))
+        }
+        $list.append($('<div>').css({ fontWeight: 'bold', marginBottom: '4px' }).text('Live values'))
+        metrics.filter(m => !m.cumulative).forEach(m => $list.append(row(m)))
+        $list.append($('<div>').css({ fontWeight: 'bold', margin: '10px 0 4px' }).text('Counters (off by default)'))
+        metrics.filter(m => m.cumulative).forEach(m => $list.append(row(m)))
+      })
+    },
+    oneditsave: function () {
+      const keys = []
+      $('#dk-tile-list input[type=checkbox]').each(function () {
+        if ($(this).prop('checked')) keys.push($(this).attr('data-key'))
+      })
+      this.metrics = keys
+    }
+  })
+</script>
+
+<script type="text/html" data-template-name="ui-gyb-ac-telemetry">
+  <div class="form-row">
+    <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+    <input type="text" id="node-input-name" placeholder="Name">
+  </div>
+  <div class="form-row">
+    <label for="node-input-group"><i class="fa fa-object-group"></i> Group</label>
+    <input type="text" id="node-input-group">
+  </div>
+  <div class="form-row">
+    <label><i class="fa fa-object-group"></i> Size</label>
+    <button type="button" class="editor-button" id="node-input-size"></button>
+    <input type="hidden" id="node-input-width">
+    <input type="hidden" id="node-input-height">
+  </div>
+  <hr>
+  <div class="form-row">
+    <label for="node-input-language"><i class="fa fa-language"></i> UI language</label>
+    <select id="node-input-language">
+      <option value="en">English</option>
+      <option value="hu">Magyar</option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label for="node-input-title"><i class="fa fa-header"></i> Title</label>
+    <input type="text" id="node-input-title" placeholder="optional">
+  </div>
+  <div class="form-row" style="margin-bottom:0">
+    <label style="vertical-align:top"><i class="fa fa-list"></i> Tiles</label>
+    <div id="dk-tile-list" style="display:inline-block; width:70%; max-height:260px; overflow-y:auto;
+         border:1px solid var(--red-ui-form-input-border-color); border-radius:4px; padding:8px"></div>
+  </div>
+  <div class="form-tips" style="margin-top:10px">
+    Metrics the unit's backend cannot report are hidden automatically.
+    <b>Counters are off by default</b> &mdash; they are cumulative values, better charted from a
+    time-series database than shown as a live tile.
+  </div>
+</script>
+
+<script type="text/html" data-help-name="ui-gyb-ac-telemetry">
+  <p>Dashboard tiles showing the live telemetry of one air conditioner. A thin display widget: it
+  renders the canonical telemetry it receives and never talks to a device itself.</p>
+
+  <h3>Input</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">object</span></dt>
+    <dd>Canonical telemetry (full or partial), e.g. from the <b>daikin ac</b> core node's state
+      output or the <b>daikin telemetry</b> core node. A <code>caps</code> object hides whatever the
+      unit cannot report.</dd>
+  </dl>
+
+  <h3>Tiles</h3>
+  <p>Each metric has a checkbox. Live values (room and outdoor temperature, humidity, compressor Hz,
+  power W, fan RPM, coolant and inlet temperature) are on by default; cumulative counters are off.</p>
+  <p>Note that the stock Daikin adapter reports <b>no instantaneous wattage</b> &mdash; that tile only
+  appears for Faikout units.</p>
+
+  <h3>Appearance</h3>
+  <p><b>UI language</b> sets the language of the widget (English or Hungarian); this editor is always
+  English. The widget follows the dashboard's light/dark theme.</p>
+</script>

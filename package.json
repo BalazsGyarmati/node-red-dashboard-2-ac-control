@@ -1,0 +1,69 @@
+{
+  "name": "@gybalazs/node-red-dashboard-2-ac-control",
+  "version": "0.1.0",
+  "description": "Air-conditioner control & telemetry widgets for FlowFuse Dashboard 2.0 (Node-RED). Renders a canonical AC state and emits the change the user made — driven by any flow that speaks the schema. UI currently tuned for Daikin; the data contract is open.",
+  "keywords": [
+    "node-red",
+    "node-red-dashboard-2",
+    "flowfuse",
+    "dashboard",
+    "air-conditioner",
+    "hvac",
+    "climate",
+    "thermostat",
+    "aircon",
+    "daikin"
+  ],
+  "license": "MIT",
+  "author": "Balazs Gyarmati <gyarmati.balazs@gyb.hu>",
+  "homepage": "https://github.com/BalazsGyarmati/node-red-dashboard-2-ac-control#readme",
+  "bugs": {
+    "url": "https://github.com/BalazsGyarmati/node-red-dashboard-2-ac-control/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BalazsGyarmati/node-red-dashboard-2-ac-control.git"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build:widgets": "vite build",
+    "build:catalogue": "vite build -c vite.catalogue.config.mjs",
+    "build": "npm run build:catalogue && npm run build:widgets",
+    "dev": "vite build --watch --mode development",
+    "release": "node scripts/release.mjs"
+  },
+  "node-red": {
+    "version": ">=3.0.0",
+    "nodes": {
+      "ui-gyb-ac": "nodes/ui-ac.js",
+      "ui-gyb-ac-telemetry": "nodes/ui-ac-telemetry.js"
+    }
+  },
+  "node-red-dashboard-2": {
+    "version": "0.1.0",
+    "widgets": {
+      "ui-gyb-ac": {
+        "output": "ac-control-widgets.umd.js",
+        "component": "AcControl"
+      },
+      "ui-gyb-ac-telemetry": {
+        "output": "ac-control-widgets.umd.js",
+        "component": "AcTelemetry"
+      }
+    }
+  },
+  "files": [
+    "nodes",
+    "resources",
+    "dist",
+    "examples"
+  ],
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.0.0",
+    "vite": "^5.2.0",
+    "vite-plugin-css-injected-by-js": "^3.5.0",
+    "vue": "^3.4.0"
+  }
+}
