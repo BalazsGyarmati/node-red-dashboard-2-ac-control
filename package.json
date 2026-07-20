@@ -1,6 +1,6 @@
 {
   "name": "@gybalazs/node-red-dashboard-2-ac-control",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Air-conditioner control & telemetry widgets for FlowFuse Dashboard 2.0 (Node-RED). Renders a canonical AC state and emits the change the user made — driven by any flow that speaks the schema. UI currently tuned for Daikin; the data contract is open.",
   "keywords": [
     "node-red",
@@ -58,7 +58,8 @@
     "nodes",
     "resources",
     "dist",
-    "examples"
+    "examples",
+    "docs"
   ],
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.0.0",
